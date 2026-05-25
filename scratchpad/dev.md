@@ -2308,7 +2308,7 @@ func SanitizeMCPLog(log string) string {
         replacement string
     }{
         {regexp.MustCompile(`ghp_[a-zA-Z0-9]{36}`), "[REDACTED_TOKEN]"},
-        {regexp.MustCompile(`ghs_[a-zA-Z0-9]{36}`), "[REDACTED_SECRET]"},
+        {regexp.MustCompile(`ghs_[A-Za-z0-9._]{36,}`), "[REDACTED_SECRET]"},
         {regexp.MustCompile(`Bearer\s+[^\s]+`), "Bearer [REDACTED]"},
     }
 

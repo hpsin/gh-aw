@@ -158,9 +158,9 @@ describe("redact_secrets.cjs", () => {
           expect(mockCore.info).toHaveBeenCalledWith(expect.stringContaining("GitHub Personal Access Token"));
         });
 
-        it("should redact GitHub Server-to-Server Token (ghs_)", async () => {
+        it("should redact GitHub Server-to-Server Token (ghs_) with dots, underscores, and variable length", async () => {
           const testFile = path.join(tempDir, "test.txt");
-          const ghToken = "ghs_0123456789ABCDEFGHIJKLMNOPQRSTUVWxyz";
+          const ghToken = "ghs_0123456789ABCD.efgh_ijklMNOPQRSTUVwxyz9876543210";
           fs.writeFileSync(testFile, `Server token: ${ghToken}`);
           process.env.GH_AW_SECRET_NAMES = "";
           const modifiedScript = redactScript.replace('findFiles("/tmp/gh-aw", targetExtensions)', `findFiles("${tempDir.replace(/\\/g, "\\\\")}", targetExtensions)`);
@@ -431,13 +431,13 @@ describe("redact_secrets.cjs", () => {
         it("should not redact partial matches", async () => {
           const testFile = path.join(tempDir, "test.txt");
           // These should NOT be redacted (not valid token formats)
-          fs.writeFileSync(testFile, "ghp_short ghs_toolong_this_is_not_a_valid_token_because_its_way_too_long");
+          fs.writeFileSync(testFile, "ghp_short ghs_invalid-token-format-with-hyphens-and-extra-text");
           process.env.GH_AW_SECRET_NAMES = "";
           const modifiedScript = redactScript.replace('findFiles("/tmp/gh-aw", targetExtensions)', `findFiles("${tempDir.replace(/\\/g, "\\\\")}", targetExtensions)`);
           await eval(`(async () => { ${modifiedScript}; await main(); })()`);
           const content = fs.readFileSync(testFile, "utf8");
           // These should remain unchanged since they don't match the exact pattern
-          expect(content).toBe("ghp_short ghs_toolong_this_is_not_a_valid_token_because_its_way_too_long");
+          expect(content).toBe("ghp_short ghs_invalid-token-format-with-hyphens-and-extra-text");
         });
 
         it("should handle URLs with secrets", async () => {
